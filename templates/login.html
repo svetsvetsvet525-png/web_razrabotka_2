@@ -6,10 +6,16 @@
         <p>
             {{ form.name_user.label }} <br>
             {{ form.name_user(size=32) }} 
+            {%for error in form.name_user.errors%}
+                <span style="color: red">{{error}}</span>
+            {%endfor%}
         </p>
         <p>
             {{ form.password.label }} <br>
             {{ form.password(size=32) }} 
+            {%for error in form.password.errors%}
+                <span style="color: red">{{error}}</span>
+            {%endfor%}
         </p>
         <p>{{ form.remember() }} {{ form.remember.label }}</p>
         <p>{{ form.submit() }}</p>
