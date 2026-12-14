@@ -24,6 +24,9 @@ class User(UserMixin, db.Model):
         else:
             check_password_hash(self.password_hash, password)
 
+    def set_password_hash(self, password):
+        self.password_hash = generate_password_hash(password)
+
 
 
     
