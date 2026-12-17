@@ -1,8 +1,7 @@
 from flask import Flask
 from flask import render_template, flash, redirect, request, url_for
-from flask_login import LoginManager, current_user, login_user, logout_user
+from flask_login import LoginManager, current_user, login_user, logout_user, login_required
 from config import Config
-from flask_sqlalchemy import SQLAlchemy
 from flask_migrate import Migrate
 from flask_wtf import FlaskForm
 from sqlalchemy.exc import IntegrityError
@@ -13,33 +12,38 @@ from models import User
 
 app = Flask(__name__)
 app.config.from_object(Config)
-db = SQLAlchemy(app)
+db.init_app(app)
 migrate = Migrate(app, db)
 login_manager = LoginManager(app)
+login_manager.login_view = 'Login'
+login_manager.login_message = 'сначала зайдите на сайт'
+
+
+
 @login_manager.user_loader
 def load_user(user_id): 
     try:
-        return db.session.get(User, int(user_id)) 
+        user_id = int(user_id)
+        return db.session.get(User, user_id) 
     except (TypeError, ValueError): 
         return None
 
-@app.route('/register', methods=['GET', 'POST'])
+@app.route('/registration', methods=['GET', 'POST'])
 def register():
+    if current_user.is_authentificated:
+        return redirect(url_for('index'))
     form = RegistrationForm()
     if form.validate_on_submit():
-        user = User(
-            username=form.username.data.strip(),
-            email=form.email.data.strip().lower(),
-            password_hash=generate_password_hash(form.password.data),
-        )
+        user = User(username=form.username.data, email=form.email.data)
+        user.set_password_hash(form.password.data)
         db.session.add(user)
         try:
-            db.session.commit() 
+            db.session.commit()
         except IntegrityError:
-            db.session.rollback()
-            flash('Имя пользователя или почта уже заняты.')
+            db.session.rollback
+            flash('Регистрация прервана. Ошибка')
         else:
-            flash('Регистрация завершена. Теперь войдите.')
+            flash('Регистрация успешна')
             return redirect(url_for('login'))
     return render_template('register.html', title='Регистрация', form=form)
 
@@ -50,15 +54,6 @@ def login():
         flash('получен логин пользователя {}, запомнить {}'.format(form.name_user.data, form.remember.data))
         return redirect('/index')
     return render_template('login.html', title='Вход', form=form)
-
-@app.route('/user/<username>')
-def user_profile(username):
-    return render_template('hello.html', name=username)
-
-@app.route('/submit', methods=['POST'])
-def submit():
-    name = request.form.get('name', '')
-    return f'Hello {name}'
 
 @app.route('/index')
 def index(r):
