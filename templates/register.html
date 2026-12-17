@@ -1,17 +1,36 @@
 {% extends "base.html" %}
 {% block content %}
 <h1>Регистрация</h1>
-<form method="post">
+<form action="" method="post">
     {{ form.hidden_tag() }}
-    {% for field in [form.username, form.email, form.password, form.confirm] %}
         <p>
-            {{ field.label }}<br>
-            {{ field(size=32) }}
-            {% for error in field.errors %}
-                <br><span>{{ error }}</span>
+            {{ form.username.label }}<br>
+            {{ form.username(size=32) }}
+            {% for error in form.username.errors %}
+                <br><span style="color: red">{{ error }}</span>
             {% endfor %}
         </p>
-    {% endfor %}
+        <p>
+            {{ form.email.label }}<br>
+            {{ form.email(size=32) }}
+            {% for error in form.email.errors %}
+                <br><span style="color: red">{{ error }}</span>
+            {% endfor %}
+        </p>
+        <p>
+            {{ form.password.label }}<br>
+            {{ form.password(size=32) }}
+            {% for error in form.password.errors %}
+                <br><span style="color: red">{{ error }}</span>
+            {% endfor %}
+        </p>
+        <p>
+            {{ form.password2.label }}<br>
+            {{ form.password2(size=32) }}
+            {% for error in form.password2.errors %}
+                <br><span style="color: red">{{ error }}</span>
+            {% endfor %}
+        </p>
     <p>{{ form.submit() }}</p>
 </form>
 {% endblock %}
